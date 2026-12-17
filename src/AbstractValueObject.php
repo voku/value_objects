@@ -61,7 +61,12 @@ abstract class AbstractValueObject implements Stringable, JsonSerializable, Inte
             &&
             $this->validate($value) === false
         ) {
-            throw new InvalidValueObjectException('The value "' . print_r($value ?? 'NULL', true) . '" is not correct for: ' . static::class);
+            // var_export() for INF / -INF / NAN: PHP >= 8.5 warns when print_r() coerces NAN to string
+            $valueForMessage = \is_float($value) && !\is_finite($value)
+                ? \var_export($value, true)
+                : \print_r($value ?? 'NULL', true);
+
+            throw new InvalidValueObjectException('The value "' . $valueForMessage . '" is not correct for: ' . static::class);
         }
 
         /* @phpstan-ignore property.readOnlyByPhpDocAssignNotInConstructor */

@@ -107,6 +107,11 @@ final class ValueObjectNumeric extends AbstractValueObject
      */
     public static function filterNumeric($num): string
     {
+        // before any bool / string cast: PHP >= 8.5 warns when it coerces NAN
+        if (\is_float($num) && !\is_finite($num)) {
+            throw new InvalidValueObjectException('The value "' . \var_export($num, true) . '" is not correct for: ' . static::class);
+        }
+
         if ($num === null) {
             $numBackup = 0;
         } else {

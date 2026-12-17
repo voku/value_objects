@@ -22,6 +22,41 @@ final class ValueObjectNumericTest extends TestCase
         static::assertSame('1.0000000000', $numeric->sub(0.3)->value());
     }
 
+    /**
+     * @return array<string, array{0: float, 1: string}>
+     */
+    public static function nonFiniteProvider(): array
+    {
+        return [
+            'INF'   => [\INF, 'INF'],
+            '-INF'  => [-\INF, '-INF'],
+            'NAN'   => [\NAN, 'NAN'],
+            '1e400' => [(float) '1e400', 'INF'],
+        ];
+    }
+
+    /**
+     * @dataProvider nonFiniteProvider
+     */
+    public function testFilterNumericRejectsNonFiniteFloats(float $value, string $text): void
+    {
+        $this->expectException('voku\ValueObjects\exceptions\InvalidValueObjectException');
+        $this->expectExceptionMessage('The value "' . $text . '" is not correct for: voku\ValueObjects\ValueObjectNumeric');
+
+        ValueObjectNumeric::filterNumeric($value);
+    }
+
+    /**
+     * @dataProvider nonFiniteProvider
+     */
+    public function testOperationsRejectNonFiniteFloats(float $value, string $text): void
+    {
+        $this->expectException('voku\ValueObjects\exceptions\InvalidValueObjectException');
+        $this->expectExceptionMessage('The value "' . $text . '" is not correct for: voku\ValueObjects\ValueObjectNumeric');
+
+        ValueObjectNumeric::create(1)->add($value);
+    }
+
     public function testSimpleFail(): void
     {
         $this->expectException('voku\ValueObjects\exceptions\InvalidValueObjectException');

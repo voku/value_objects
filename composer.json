@@ -19,7 +19,7 @@
     "ext-json": "*",
     "voku/email-check": "~3.2.0",
     "voku/portable-utf8": "~6.1.0 || ^7.0",
-    "voku/stringy": "~7.0.0"
+    "voku/stringy": "~7.0.0 || ^8.0"
   },
   "require-dev": {
     "symfony/polyfill-php80": "1.*",

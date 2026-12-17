@@ -1,6 +1,6 @@
 # Changelog
 
-### [Unreleased]
+### 0.3.0 (2026-12-17)
 
 - allow "voku/portable-utf8" `^7.0` next to `^6.x` (7.0 requires "voku/portable-ascii" `^3.0`); the tests pass with both
 - allow "voku/stringy" `^8.0` next to `~7.0.0` (Stringy 8.0 uses "voku/portable-utf8" 7.0, "voku/portable-ascii" 3.0 and "voku/urlify" 6.0)

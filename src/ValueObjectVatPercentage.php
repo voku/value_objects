@@ -34,7 +34,7 @@ final class ValueObjectVatPercentage extends AbstractValueObject
 
     public function valueAsNumericValueObject(): ValueObjectNumeric
     {
-        return ValueObjectNumeric::create((string) $this->value());
+        return ValueObjectNumeric::create(ValueObjectNumeric::filterNumeric($this->value()));
     }
 
     /**
@@ -42,6 +42,11 @@ final class ValueObjectVatPercentage extends AbstractValueObject
      */
     protected function validate($value): bool
     {
+        // NAN passes both range checks below (every comparison with NAN is false)
+        if (\is_float($value) && !\is_finite($value)) {
+            return false;
+        }
+
         if ($value < 0) {
             return false;
         }

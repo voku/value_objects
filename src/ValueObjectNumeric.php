@@ -101,10 +101,17 @@ final class ValueObjectNumeric extends AbstractValueObject
     /**
      * @param numeric|null $num
      *
+     * @throws InvalidValueObjectException if $num is a float that is not finite (INF, -INF, NAN)
+     *
      * @return numeric-string
      */
     public static function filterNumeric($num): string
     {
+        // before any bool / string cast: PHP >= 8.5 warns when it coerces NAN
+        if (\is_float($num) && !\is_finite($num)) {
+            throw new InvalidValueObjectException('The value "' . \var_export($num, true) . '" is not correct for: ' . static::class);
+        }
+
         if ($num === null) {
             $numBackup = 0;
         } else {
@@ -119,14 +126,30 @@ final class ValueObjectNumeric extends AbstractValueObject
         try {
             $return = MathUtils::numericToNumericString($num);
         } catch (Throwable $e) {
-            return (string) $numBackup;
+            return self::numericStringOrThrow((string) $numBackup);
         }
 
         if (!MathUtils::is_numeric($return)) {
-            return (string) $numBackup;
+            return self::numericStringOrThrow((string) $numBackup);
         }
 
         return $return;
+    }
+
+    /**
+     * A float that is not finite (INF, -INF, NAN) casts to "INF", "-INF" or "NAN", which is no numeric string.
+     *
+     * @throws InvalidValueObjectException
+     *
+     * @return numeric-string
+     */
+    private static function numericStringOrThrow(string $value): string
+    {
+        if (!\is_numeric($value)) {
+            throw new InvalidValueObjectException('The value "' . $value . '" is not correct for: ' . static::class);
+        }
+
+        return $value;
     }
 
     /**
@@ -318,7 +341,7 @@ final class ValueObjectNumeric extends AbstractValueObject
     public function round(int $precision = 3, int $mode = PHP_ROUND_HALF_UP): self
     {
         // @codingStandardsIgnoreStart
-        return self::create((string) round((float) $this->value(), $precision, $mode), $this->scale);
+        return self::create(self::numericStringOrThrow((string) round((float) $this->value(), $precision, $mode)), $this->scale);
         // @codingStandardsIgnoreEnd
     }
 

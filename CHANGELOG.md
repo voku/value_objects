@@ -2,6 +2,9 @@
 
 ### [Unreleased]
 
+- fix: `ValueObjectNumeric::filterNumeric()` throws `InvalidValueObjectException` for a float that is not finite (`INF`, `-INF`, `NAN`, e.g. `1e400`) instead of returning the non-numeric string "INF" / "-INF" / "NAN" (its `@return numeric-string` was not true for them, which PHPStan 2.3.7 reports); `create()` already threw the same exception for them, and operations such as `add(INF)` now throw it too instead of a `ValueError` from bcmath
+- fix: `ValueObjectVatPercentage` rejects `NAN` (it passed both range checks, because every comparison with `NAN` is false, and only failed later in `valueAsNumericValueObject()`), `INF` and `-INF`
+
 ### 0.2.0 (2026-04-24)
 
 **Breaking changes:**

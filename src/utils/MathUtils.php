@@ -58,6 +58,23 @@ final class MathUtils
         }
 
         if (
+            \is_float($numeric)
+            &&
+            (float) $string !== $numeric
+            &&
+            \strlen(\ltrim(\str_replace(['-', '.'], '', $string), '0')) > 11
+        ) {
+            // INFO: The string of a float has only 14 digits by default, so 1234567890123.45 lost its last digit. Use 15
+            //       digits if they are exactly this float. A shorter string (see the check above) already is the right
+            //       number, e.g. "10" for a sum of 9.99999999999998, so do not show the rounding error of the float.
+            $string15 = \sprintf('%.14e', $numeric);
+            if ((float) $string15 === $numeric) {
+                $exponent = (int) \substr((string) \strrchr($string15, 'e'), 1);
+                $string = \number_format($numeric, \max(14 - $exponent, 0), '.', '');
+            }
+        }
+
+        if (
             UTF8::str_contains($string, 'E', false)
             &&
             preg_match('~\.(\d+)E([+-])?(\d+)~i', $string, $matches)

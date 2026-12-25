@@ -356,8 +356,46 @@ final class ValueObjectNumericTest extends TestCase
         yield 'thousands as float' => [123456.789, '123,456.79', '123,456.789', '123,456.789'];
         yield 'more digits than a float has' => ['0.3333333333333333333333', '0.33', '0.3333333333333333', '0.3333333333333333'];
         yield 'float with a rounding error' => [0.1 + 0.2, '0.30', '0.3', '0.30'];
+        yield 'larger float with a rounding error' => [33.3 * 3, '99.90', '99.9', '99.90'];
+        yield 'float with 15 digits' => [1234567890123.45, '1,234,567,890,123.45', '1,234,567,890,123.45', '1,234,567,890,123.45'];
+        yield 'negative float with 15 digits' => [-123456789012.345, '-123,456,789,012.34', '-123,456,789,012.345', '-123,456,789,012.345'];
+        yield 'small float with 15 digits' => [0.00123456789012345, '0.00', '0.00123456789012345', '0.00123456789012345'];
+        yield 'float with 15 digits, just below a power of ten' => [9999999999999.98, '9,999,999,999,999.98', '9,999,999,999,999.98', '9,999,999,999,999.98'];
+        yield 'float with 15 digits and zeros' => [1000000000000.05, '1,000,000,000,000.05', '1,000,000,000,000.05', '1,000,000,000,000.05'];
+        yield 'sum with a rounding error in the 15th digit' => [\array_sum(\array_fill(0, 100, 0.1)), '10.00', '10', '10.00'];
+        yield 'string with an exponent' => ['1.5e-7', '0.00', '0.00000015', '0.00000015'];
+        yield 'float zero' => [0.0, '0.00', '0', '0.00'];
         yield 'integer' => [5, '5.00', '5', '5.00'];
         yield 'negative zero' => ['-0', '0.00', '0', '0.00'];
+    }
+
+    /**
+     * @dataProvider provideCreateKeepsTheDigitsOfAFloatCases
+     */
+    public function testCreateKeepsTheDigitsOfAFloat(float $float, string $expected): void
+    {
+        static::assertSame($expected, ValueObjectNumeric::create($float)->value());
+        static::assertSame('-' . $expected, ValueObjectNumeric::create(-$float)->value());
+        static::assertSame($expected, MathUtils::numericToNumericString($float));
+    }
+
+    /**
+     * @return iterable<string, array{float, string}>
+     */
+    public static function provideCreateKeepsTheDigitsOfAFloatCases(): iterable
+    {
+        yield '15 digits' => [1234567890123.45, '1234567890123.45'];
+        yield '15 digits, three decimals' => [123456789012.345, '123456789012.345'];
+        yield '15 digits, one decimal' => [12345678901234.5, '12345678901234.5'];
+        yield '15 digits, no decimals' => [123456789012345.0, '123456789012345'];
+        yield '15 digits, small' => [0.00000123456789012345, '0.00000123456789012345'];
+        yield '15 digits, just below a power of ten' => [9999999999999.98, '9999999999999.98'];
+        yield '15 digits, with zeros' => [1000000000000.05, '1000000000000.05'];
+        yield 'more than 15 digits' => [1 / 3, '0.33333333333333'];
+        yield 'rounding error in the 17th digit' => [0.1 + 0.2, '0.3'];
+        yield 'rounding error in the 15th digit' => [\array_sum(\array_fill(0, 100, 0.1)), '10'];
+        yield 'short' => [1234.56, '1234.56'];
+        yield 'large' => [1e20, '100000000000000000000'];
     }
 
     public function testNumberFormatOfInfinity(): void

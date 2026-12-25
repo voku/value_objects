@@ -22,7 +22,7 @@ final class MathUtils
             $numeric = $numeric->value();
         }
 
-        if ((int) $numeric === $numeric) {
+        if (\is_int($numeric)) {
             return 0;
         }
 

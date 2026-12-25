@@ -14,8 +14,7 @@ self-validated and immutable code.
 composer require voku/value_objects
 ```
 
-INFO: if you still use PHP 7.4 (you should update your version) but you still can use the value objects if you also require `
-symfony/polyfill-php80`
+On PHP 7.4 you also need [symfony/polyfill-php80](https://packagist.org/packages/symfony/polyfill-php80).
 
 ### Usage
 
@@ -26,7 +25,7 @@ require_once __DIR__ . '/vendor/autoload.php'; // example path
 
 $vat = ValueObjectVatPercentage::create('16.0');
 
-$vat->getGross(10.0)); // '11.6'
+$vat->getGross(10.0); // '11.6'
 ```
 
 ### Unit Tests
@@ -43,11 +42,11 @@ composer install
 ./vendor/bin/phpunit
 ```
 
-## AbstractHttpProvider methods
+## AbstractValueObject methods
 
-%__functions_index__voku\value_objects\AbstractValueObject__%
+%__functions_index__voku\ValueObjects\AbstractValueObject__%
 
-%__functions_list__voku\value_objects\AbstractValueObject__%
+%__functions_list__voku\ValueObjects\AbstractValueObject__%
 
 ### Thanks
 

@@ -4,7 +4,7 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/vendor/autoload.php';
 
 $readmeText = (new \voku\PhpReadmeHelper\GenerateApi())->generate(
-    __DIR__ . '/../src/voku/value_objects/AbstractValueObject.php',
+    __DIR__ . '/../src/AbstractValueObject.php',
     __DIR__ . '/docs/base.md'
 );
 

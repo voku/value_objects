@@ -2,6 +2,8 @@
 
 ### [Unreleased]
 
+- fix: `MathUtils::i18n_number_format()` also formats the value of an own class that implements `InterfaceValueObject` without extending `AbstractValueObject`, as documented (reported by PHPStan 2.4.1)
+
 ### 0.3.0 (2026-12-17)
 
 - allow "voku/portable-utf8" `^7.0` next to `^6.x` (7.0 requires "voku/portable-ascii" `^3.0`); the tests pass with both

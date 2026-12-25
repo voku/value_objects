@@ -7,7 +7,6 @@ namespace voku\ValueObjects\utils;
 use NumberFormatter;
 use voku\helper\AntiXSS;
 use voku\helper\UTF8;
-use voku\ValueObjects\AbstractValueObject;
 use voku\ValueObjects\InterfaceValueObject;
 use voku\ValueObjects\ValueObjectInt;
 use voku\ValueObjects\ValueObjectNumeric;
@@ -182,7 +181,7 @@ final class MathUtils
     ) {
         $valueOrig = $value;
 
-        if ($value instanceof AbstractValueObject) {
+        if ($value instanceof InterfaceValueObject) {
             /* @noinspection CallableParameterUseCaseInTypeContextInspection */
             $value = $value->value();
         }

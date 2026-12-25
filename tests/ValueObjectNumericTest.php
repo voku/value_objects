@@ -1,6 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
+use voku\ValueObjects\InterfaceValueObject;
 use voku\ValueObjects\utils\MathUtils;
 use voku\ValueObjects\ValueObjectNumeric;
 
@@ -318,6 +319,49 @@ final class ValueObjectNumericTest extends TestCase
                 0,
             ],
         ];
+    }
+
+    public function testNumberFormatWithOwnImplementationOfTheInterface(): void
+    {
+        $value = new class () implements InterfaceValueObject {
+            public static function create($value): InterfaceValueObject
+            {
+                return new static();
+            }
+
+            public static function createByDecrypt(string $password, string $data): InterfaceValueObject
+            {
+                return new static();
+            }
+
+            public function encrypt(string $password): string
+            {
+                return '';
+            }
+
+            public function value()
+            {
+                return '1234.5';
+            }
+
+            public function valueForDatabase()
+            {
+                return '1234.5';
+            }
+
+            public function equals(InterfaceValueObject $other): bool
+            {
+                return false;
+            }
+
+            public function same(InterfaceValueObject $other): bool
+            {
+                return false;
+            }
+        };
+
+        static::assertSame('1.234,50', MathUtils::i18n_number_format($value, 'de-DE'));
+        static::assertSame('1.234,5', MathUtils::i18n_number_format($value, 'de-DE', -1));
     }
 
     public function testNumberFormatDe(): void

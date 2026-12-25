@@ -197,23 +197,28 @@ final class MathUtils
             return false;
         }
 
+        // INFO: no integer cast, because it would limit large numbers to PHP_INT_MAX ("+ 0.0" => no "-0")
+        $number = (float) $value + 0.0;
+
         $minDecimals = $precision;
         $maxDecimals = $precision;
         if ($precision === -1 || $showMore) {
-            // INFO: count the decimals of e.g. "1e-7" as "0.0000001"
-            $number = \stripos((string) $value, 'e') === false ? $value : (float) $value;
-            $decimals = \is_finite((float) $value) ? self::numberOfDecimals($number, true) : 0;
+            $decimals = 0;
+            if (\is_string($value) && \stripos($value, 'e') === false) {
+                $decimals = self::numberOfDecimals($value, true);
+            } elseif ($number !== 0.0 && \is_finite($number)) {
+                // INFO: 15 digits of a float are exact, the rest can be a rounding error (e.g. 0.1 + 0.2); the string of
+                //       a float has only 14 digits by default, and the formatter omits the zeros at the end
+                $decimals = 14 - (int) \floor(\log10(\abs($number)));
+            }
             $minDecimals = \max($precision, 0);
-            $maxDecimals = \max($precision, $decimals);
+            $maxDecimals = \max($minDecimals, $decimals);
         }
-
-        // INFO: no integer cast, because it would limit large numbers to PHP_INT_MAX ("+ 0.0" => no "-0")
-        $value = (float) $value + 0.0;
 
         $numberFormatter = new NumberFormatter($activeLocale, NumberFormatter::DECIMAL);
         $numberFormatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxDecimals);
         $numberFormatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $minDecimals);
-        $result = $numberFormatter->format($value, NumberFormatter::TYPE_DOUBLE);
+        $result = $numberFormatter->format($number, NumberFormatter::TYPE_DOUBLE);
         if ($result === false) {
             if ($sendWarningOnError) {
                 trigger_error('Wrong input for "i18n_number_format()", please use a numeric value: ' . print_r($value, true) . ' | ' . print_r($valueOrig, true), \E_USER_WARNING);

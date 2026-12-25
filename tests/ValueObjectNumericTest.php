@@ -356,6 +356,12 @@ final class ValueObjectNumericTest extends TestCase
         yield 'thousands as float' => [123456.789, '123,456.79', '123,456.789', '123,456.789'];
         yield 'more digits than a float has' => ['0.3333333333333333333333', '0.33', '0.3333333333333333', '0.3333333333333333'];
         yield 'float with a rounding error' => [0.1 + 0.2, '0.30', '0.3', '0.30'];
+        yield 'larger float with a rounding error' => [33.3 * 3, '99.90', '99.9', '99.90'];
+        yield 'float with 15 digits' => [1234567890123.45, '1,234,567,890,123.45', '1,234,567,890,123.45', '1,234,567,890,123.45'];
+        yield 'negative float with 15 digits' => [-123456789012.345, '-123,456,789,012.34', '-123,456,789,012.345', '-123,456,789,012.345'];
+        yield 'small float with 15 digits' => [0.00123456789012345, '0.00', '0.00123456789012345', '0.00123456789012345'];
+        yield 'string with an exponent' => ['1.5e-7', '0.00', '0.00000015', '0.00000015'];
+        yield 'float zero' => [0.0, '0.00', '0', '0.00'];
         yield 'integer' => [5, '5.00', '5', '5.00'];
         yield 'negative zero' => ['-0', '0.00', '0', '0.00'];
     }

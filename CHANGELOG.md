@@ -2,6 +2,11 @@
 
 ### [Unreleased]
 
+- fix: `MathUtils::i18n_number_format()` also formats the value of an own class that implements `InterfaceValueObject` without extending `AbstractValueObject`, as documented (reported by PHPStan 2.4.1)
+- fix: `i18n_number_format()` formats whole numbers outside of the integer range correctly, e.g. `ValueObjectNumeric::create('100000000000000000000')` was "9,223,372,036,854,776,000.00"
+- fix: `i18n_number_format()` with the automatic precision (`-1`) returns exactly the needed decimal places, e.g. "1234.56" was "1,234.56000000000000" and "-1.5" was "-1.50"
+- fix: `i18n_number_format()` keeps the digits of small numbers with the automatic precision and with `$showMore`, e.g. "0.00000123" was "0.00000" and "0.000001"
+
 ### 0.3.0 (2026-12-17)
 
 - allow "voku/portable-utf8" `^7.0` next to `^6.x` (7.0 requires "voku/portable-ascii" `^3.0`); the tests pass with both

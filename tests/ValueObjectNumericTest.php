@@ -321,6 +321,51 @@ final class ValueObjectNumericTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider provideNumberFormatKeepsTheValueCases
+     *
+     * @param float|int|string $value
+     */
+    public function testNumberFormatKeepsTheValue($value, string $default, string $auto, string $showMore): void
+    {
+        static::assertSame($default, MathUtils::i18n_number_format($value));
+        static::assertSame($auto, MathUtils::i18n_number_format($value, 'en-US', -1));
+        static::assertSame($showMore, MathUtils::i18n_number_format($value, 'en-US', 2, true));
+
+        if (\is_string($value)) {
+            $numeric = ValueObjectNumeric::create($value);
+            static::assertSame($default, $numeric->i18n_number_format());
+            static::assertSame($auto, $numeric->i18n_number_format('en-US', -1));
+            static::assertSame($showMore, $numeric->i18n_number_format('en-US', 2, true));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{float|int|string, string, string, string}>
+     */
+    public static function provideNumberFormatKeepsTheValueCases(): iterable
+    {
+        yield 'larger than PHP_INT_MAX' => ['100000000000000000000', '100,000,000,000,000,000,000.00', '100,000,000,000,000,000,000', '100,000,000,000,000,000,000.00'];
+        yield 'smaller than PHP_INT_MIN' => ['-100000000000000000000', '-100,000,000,000,000,000,000.00', '-100,000,000,000,000,000,000', '-100,000,000,000,000,000,000.00'];
+        yield 'large float' => [1e25, '10,000,000,000,000,000,000,000,000.00', '10,000,000,000,000,000,000,000,000', '10,000,000,000,000,000,000,000,000.00'];
+        yield 'small string' => ['0.00000123', '0.00', '0.00000123', '0.00000123'];
+        yield 'small float' => [0.0000001, '0.00', '0.0000001', '0.0000001'];
+        yield 'small negative float' => [-0.00000123, '-0.00', '-0.00000123', '-0.00000123'];
+        yield 'negative' => ['-1.5', '-1.50', '-1.5', '-1.50'];
+        yield 'thousands' => ['1234.56', '1,234.56', '1,234.56', '1,234.56'];
+        yield 'thousands as float' => [123456.789, '123,456.79', '123,456.789', '123,456.789'];
+        yield 'more digits than a float has' => ['0.3333333333333333333333', '0.33', '0.3333333333333333', '0.3333333333333333'];
+        yield 'float with a rounding error' => [0.1 + 0.2, '0.30', '0.3', '0.30'];
+        yield 'integer' => [5, '5.00', '5', '5.00'];
+        yield 'negative zero' => ['-0', '0.00', '0', '0.00'];
+    }
+
+    public function testNumberFormatOfInfinity(): void
+    {
+        static::assertSame('∞', MathUtils::i18n_number_format(\INF, 'en-US', -1));
+        static::assertSame('∞', MathUtils::i18n_number_format(\INF, 'en-US', 2, true));
+    }
+
     public function testNumberFormatWithOwnImplementationOfTheInterface(): void
     {
         $value = new class () implements InterfaceValueObject {

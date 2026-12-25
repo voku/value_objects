@@ -10,8 +10,6 @@ use voku\helper\UTF8;
 use voku\ValueObjects\InterfaceValueObject;
 use voku\ValueObjects\ValueObjectInt;
 use voku\ValueObjects\ValueObjectNumeric;
-use function fmod;
-use function round;
 
 final class MathUtils
 {
@@ -186,29 +184,12 @@ final class MathUtils
             $value = $value->value();
         }
 
-        if ($precision === -1) {
-            $precision = \strlen((string) fmod((float) $value, 1)) - 2;
-            if ($precision < 0) {
-                $precision = 0;
-            }
-        }
-
         // fallback for e.g. ''
         if (!$value) {
             $value = 0.0;
         }
 
-        if ($sendWarningOnError && !self::is_numeric($value)) {
-            trigger_error('Wrong input for "i18n_number_format()", please use a numeric value: ' . print_r($value, true) . ' | ' . print_r($valueOrig, true), \E_USER_WARNING);
-
-            return false;
-        }
-
-        if (self::is_numeric_int($value)) {
-            $value = (int) $value;
-        } elseif (self::is_numeric($value)) {
-            $value = (float) $value;
-        } else {
+        if (!self::is_numeric($value)) {
             if ($sendWarningOnError) {
                 trigger_error('Wrong input for "i18n_number_format()", please use a numeric value: ' . print_r($value, true) . ' | ' . print_r($valueOrig, true), \E_USER_WARNING);
             }
@@ -216,26 +197,22 @@ final class MathUtils
             return false;
         }
 
-        if ($showMore) {
-            $parts = explode('.', (string) $value);
-            if (isset($parts[1])) {
-                $fraction = rtrim($parts[1], '0');
-                if (\strlen($fraction) > $precision) {
-                    $precision = \strlen($fraction);
-                }
-            }
-
-            $valueBackup = (float) $value;
-            $value = round((float) $value, $precision);
-            // INFO: do not show zero values if the value is not zero
-            while ($valueBackup > 0 && $value === 0.0) {
-                $value = round((float) $valueBackup, ++$precision);
-            }
+        $minDecimals = $precision;
+        $maxDecimals = $precision;
+        if ($precision === -1 || $showMore) {
+            // INFO: count the decimals of e.g. "1e-7" as "0.0000001"
+            $number = \stripos((string) $value, 'e') === false ? $value : (float) $value;
+            $decimals = \is_finite((float) $value) ? self::numberOfDecimals($number, true) : 0;
+            $minDecimals = \max($precision, 0);
+            $maxDecimals = \max($precision, $decimals);
         }
 
+        // INFO: no integer cast, because it would limit large numbers to PHP_INT_MAX ("+ 0.0" => no "-0")
+        $value = (float) $value + 0.0;
+
         $numberFormatter = new NumberFormatter($activeLocale, NumberFormatter::DECIMAL);
-        $numberFormatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $precision);
-        $numberFormatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $precision);
+        $numberFormatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxDecimals);
+        $numberFormatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $minDecimals);
         $result = $numberFormatter->format($value, NumberFormatter::TYPE_DOUBLE);
         if ($result === false) {
             if ($sendWarningOnError) {
